@@ -1,0 +1,87 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#fff}canvas{display:block}</style>
+<script src="vendor/three.min.js"></script></head><body><script>
+const W = 4800, Hh = 3200;
+window.go = function (data) {
+  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: true });
+  r.setPixelRatio(1); r.setSize(W, Hh); r.setClearColor(0xffffff, 0);
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  document.body.appendChild(r.domElement);
+  const scene = new THREE.Scene();
+  const P = (x, y, z) => new THREE.Vector3(x, z, y);          // Y вверх, Z к зрителю
+  function stripes(base, line, n) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 64;
+    const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, 512, 64);
+    for (let i = 0; i < n; i++) { const x = (i + 0.5) * 512 / n + (Math.sin(i * 7.3) * 2);
+      g.fillStyle = line; g.globalAlpha = 0.35 + 0.25 * Math.abs(Math.sin(i * 3.1)); g.fillRect(x, 0, 1.6, 64); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t;
+  }
+  const ven = stripes('#dcc6a8', '#9a7b5a', 9);
+  const std = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85, metalness: 0 }, o));
+  const MAT = {
+    wall: std(0xfbfaf8), glass_win: std(0xdbe9ef, { roughness: 0.1 }), frame: std(0xfafafa), sill: std(0xf0f0ee),
+    veneer: 'ven', veneer_c: 'ven', carcass: std(0xeeeae4), enamel: std(0xffffff, { roughness: 0.6 }),
+    plinth: std(0xd8d4cd), top: std(0xebe8e2, { roughness: 0.5 }), black: std(0x1e1f21, { roughness: 0.4 }),
+    oven_glass: std(0x3a3d41, { roughness: 0.15 }), handle: std(0x2b2b2b, { roughness: 0.4 }),
+    sink: std(0x9ea3a7, { metalness: 0.5, roughness: 0.35 }), steel: std(0xb9bdc1, { metalness: 0.45, roughness: 0.4 }),
+    steel_d: std(0xc6cacd, { metalness: 0.45, roughness: 0.35 }),
+    glass: std(0xd8ecf2, { transparent: true, opacity: 0.2, roughness: 0.05 }),
+    glass_shelf: std(0xbfdbe4, { transparent: true, opacity: 0.6, roughness: 0.05 }),
+    led: new THREE.MeshBasicMaterial({ color: 0xffe3a0 }), walnut_solid: std(0x5c3f27),
+  };
+  const edgeM = new THREE.LineBasicMaterial({ color: 0x000000 }); const lines = [], meshes = [];
+  for (const [x0, x1, y0, y1, z0, z1, m] of data.boxes) {
+    const g = new THREE.BoxGeometry(x1 - x0, z1 - z0, y1 - y0);
+    let mat = MAT[m];
+    if (mat === 'ven') {          // шпон: полосы вертикально, плотность по размеру грани
+      const mk = (u) => { const t = ven.clone(); t.needsUpdate = true; t.repeat.set(Math.max(u / 380, 0.05), 1); return std(0xffffff, { map: t, roughness: 0.75 }); };
+      const fx = mk(y1 - y0), fz = mk(x1 - x0), fy = std(0xc9b293, { roughness: 0.8 });
+      mat = [fx, fx, fy, fy, fz, fz];
+    }
+    const mesh = new THREE.Mesh(g, mat);
+    mesh.position.copy(P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
+    mesh.castShadow = m !== 'glass' && m !== 'glass_win' && m !== 'wall';
+    mesh.receiveShadow = true;
+    scene.add(mesh); meshes.push(mesh);
+    if (!['glass_shelf', 'led'].includes(m)) { const l = new THREE.LineSegments(new THREE.EdgesGeometry(g), edgeM); l.position.copy(mesh.position); l.visible = false; scene.add(l); lines.push(l); }
+  }
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30000, 30000), new THREE.ShadowMaterial({ opacity: 0.08 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xeee8de, 1.45)); scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.55);
+  sun.position.set(800, 9000, 6000); sun.target.position.set(2800, 0, 300); scene.add(sun.target);
+  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.radius = 4;
+  Object.assign(sun.shadow.camera, { left: -5000, right: 5000, top: 5000, bottom: -5000, near: 100, far: 25000 });
+  scene.add(sun);
+  // аксонометрия как на примере: ортографическая камера спереди-справа-сверху
+  const cx = 2790, cz = 1350, cy = 350;
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 10, 60000);
+  const dir = new THREE.Vector3(Math.sin(0.62), 0.5, Math.cos(0.62)).normalize();
+  cam.position.copy(P(cx, cy, cz).add(dir.clone().multiplyScalar(20000)));
+  cam.lookAt(P(cx, cy, cz));
+  const box = [];
+  for (const x of [-100, 5700]) for (const y of [0, 1700]) for (const z of [-50, 2795]) box.push(P(x, y, z));
+  cam.left = -1; cam.right = 1; cam.top = 1; cam.bottom = -1; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  const vs = box.map(v => v.clone().applyMatrix4(cam.matrixWorldInverse));
+  let x0 = Math.min(...vs.map(v => v.x)), x1 = Math.max(...vs.map(v => v.x)), y0 = Math.min(...vs.map(v => v.y)), y1 = Math.max(...vs.map(v => v.y));
+  const asp = W / Hh, cxv = (x0 + x1) / 2, cyv = (y0 + y1) / 2;
+  let hw = (x1 - x0) / 2, hh = (y1 - y0) / 2;
+  if (hw / hh > asp) hh = hw / asp; else hw = hh * asp;
+  cam.left = cxv - hw * 1.02; cam.right = cxv + hw * 1.02; cam.top = cyv + hh * 1.02; cam.bottom = cyv - hh * 1.02;
+  cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  r.render(scene, cam);
+  const out = document.createElement('canvas'); out.width = W; out.height = Hh;
+  const o = out.getContext('2d'); o.drawImage(r.domElement, 0, 0);
+  const white = new THREE.MeshBasicMaterial({ color: 0xffffff, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  floor.visible = false; r.shadowMap.enabled = false; r.setClearColor(0xffffff, 1);
+  meshes.forEach(m => m.material = white); lines.forEach(l => l.visible = true);
+  r.render(scene, cam);
+  const ed = document.createElement('canvas'); ed.width = W; ed.height = Hh;
+  const e = ed.getContext('2d'); e.fillStyle = '#fff'; e.fillRect(0, 0, W, Hh); e.globalCompositeOperation = 'darken';
+  for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [2, 0], [0, 2]]) e.drawImage(r.domElement, dx, dy);
+  o.globalCompositeOperation = 'multiply'; o.globalAlpha = 0.78; o.drawImage(ed, 0, 0);
+  o.globalCompositeOperation = 'destination-over'; o.globalAlpha = 1; o.fillStyle = '#fff'; o.fillRect(0, 0, W, Hh);
+  r.domElement.remove(); out.id = 'out'; document.body.appendChild(out);
+  window.project = pts => pts.map(([x, y, z]) => { const v = P(x, y, z).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * Hh]; });
+  window.DONE = true;
+};
+</script></body></html>
