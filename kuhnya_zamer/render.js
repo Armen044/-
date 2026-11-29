@@ -21,7 +21,7 @@ const fs = require('fs');
   execFileSync('python3', [d + '/sheet.py']);
   const q = await b.newPage({ viewport: { width: 1588, height: 1123 }, deviceScaleFactor: 2 });
   const out = [];
-  for (const n of ['list1', 'list2', 'list3']) {
+  for (const n of ['list1', 'list2', 'list3', 'list4']) {
     if (n === 'list3') {
       execFileSync('convert', [d + '/list2.png', '-crop', '1780x1000+290+300', '-resize', '1600x', d + '/kp/drawing.jpg']);
       execFileSync('convert', [d + '/axo.png', '-trim', '-resize', '2400x', d + '/kp/axo.jpg']);

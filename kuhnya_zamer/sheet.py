@@ -48,7 +48,7 @@ class Sheet:
         s.o = []
         s.t(14, 16, title, 5.4, "start", "bold")
         s.t(14, 22.5, sub, 2.8, "start", fill="#555")
-        s.t(406, 16, f"Лист {n}/3", 3, "end")
+        s.t(406, 16, f"Лист {n}/2", 3, "end")
 
     def e(s, x):
         s.o.append(x)

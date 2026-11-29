@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Лист 3 — коммерческое предложение (оформление по примеру заказчика)."""
 import base64
+import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -46,8 +47,10 @@ def table(x, y, w, title, rows, cols):
         for (cx, cw), c in zip(cols, r):
             for i, part in enumerate(c.split("\n")):
                 bold = cx == cols[0][0]
-                t(x + cx, yy + 4.6 + i * 3.2, part, 2.35, weight="bold" if bold else "normal",
-                  fill=INK if bold or cx != cols[-1][0] else GREY,
+                strong = part.startswith("**")
+                part = part.strip("*")
+                t(x + cx, yy + 4.6 + i * 3.2, part, 2.35, weight="bold" if bold or strong else "normal",
+                  fill=INK if bold or strong or cx != cols[-1][0] else GREY,
                   anchor="end" if cx == cols[-1][0] and cw == "end" else "start")
         yy += h
         ln(x, yy, x + w, yy)
@@ -93,7 +96,7 @@ mats = [
     ("Витрина", "корпус — шпон\nамериканский орех", "стеклянные полки, подсветка"),
     ("Фасад 3\n(витрина)", "алюм. рамка, чёрная", "стекло — по согласованию"),
     ("Обшивка короба", "МДФ", "шпон американский орех"),
-    ("Столешница", "700 мм", "материал — по согласованию"),
+    ("Столешница", "700 мм", "**не входит в стоимость"),
 ]
 table(14, YT, 186, "Материалы", mats, mat_cols)
 fit_cols = [(0, ""), (30, ""), (186, "end")]
@@ -103,7 +106,7 @@ fits = [
     ("Колонна", "выкатная Firmax, 300 мм", "вкл. в стоимость"),
     ("Ручки", "профиль Gola, чёрный", "вкл. в стоимость"),
     ("Верхние шкафы", "над рабочей зоной — двойное дно\nс профилем Gola, чёрный", "вкл. в стоимость"),
-    ("Подсветка", "витрина, рабочая зона — по ТЗ", "вкл. в стоимость"),
+    ("Подсветка", "витрина — вертикальная LED\nс двух сторон; рабочая зона — по ТЗ", "вкл. в стоимость"),
     ("Холодильник", "Kuppersberg NFFD 185 DX, рамка шпон", "техника заказчика"),
 ]
 table(220, YT, 186, "Фурнитура и подсветка", fits, fit_cols)
@@ -114,7 +117,7 @@ t(14, YP - 3, "Фурнитура", 3.3, weight="bold")
 ln(14, YP - 0.5, 406, YP - 0.5, 0.35, INK)
 cards = [("kp/drawer1.jpg", "Blum MERIVOBOX", "высокий ящик с рейлингом"),
          ("kp/drawer2.jpg", "Blum MERIVOBOX", "ящик, полное выдвижение"),
-         (None, "Firmax, колонна 300", "выкатная, фото — после согласования"),
+         ("kp/column.jpg" if os.path.exists(os.path.join(HERE, "kp/column.jpg")) else None, "Firmax, колонна 300", "выкатная, 6 корзин"),
          ("kp/veneer2.jpg", "Шпон ам. орех", "текстура фасадов")]
 cw = 94
 for i, (p, a, b) in enumerate(cards):
@@ -129,13 +132,55 @@ for i, (p, a, b) in enumerate(cards):
     t(x + 38, YP + 10, a, 2.6, weight="bold")
     t(x + 38, YP + 14.5, b, 2.2, fill=GREY)
 
-# ---- итог
-YS = 272
-ln(14, YS, 406, YS, 0.5, INK)
-for x, a, b, anc in ((14, "Количество", "1 комплект", "start"), (110, "Цена за единицу", "по расчёту", "start"),
-                     (210, "Скидка", "—", "start"), (406, "Стоимость позиции", "по расчёту", "end")):
-    t(x, YS + 6, a, 2.3, anc, fill=GREY)
-    t(x, YS + 14, b, 5.5 if anc == "end" else 3.2, anc, weight="normal")
-
 with open(os.path.join(HERE, "list3.svg"), "w") as f:
+    f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{H}mm" viewBox="0 0 {W} {H}">{"".join(o)}</svg>')
+
+
+# ================================================================ лист КП-2: варианты и стоимость
+o.clear()
+e(f'<rect width="{W}" height="{H}" fill="#fff"/>')
+e(f'<rect x="14" y="10" width="392" height="2.2" fill="{INK}"/>')
+t(14, 22, "RUSTAMYAN", 3.0, weight="bold", ls=1.2)
+t(210, 22, "Коммерческое предложение · 29.11.2026", 2.5, "middle", fill=GREY)
+t(406, 22, "04", 2.6, "end", fill=GREY)
+t(14, 35, "Позиция 01", 2.6, fill=GREY)
+t(34, 35.4, "Кухня — варианты и стоимость", 6.2)
+t(406, 35, "Отличие вариантов — выкатные ящики", 2.8, "end")
+
+VARS = [
+    ("Вариант 1", "Blum MERIVOBOX", "высокие ящики с рейлингом", "kp/drawer1.jpg"),
+    ("Вариант 2", "Blum MERIVOBOX", "высокие ящики со стеклянной боковиной", "kp/v2.jpg"),
+    ("Вариант 3", "М'АРТБОКС", "ящики чёрные, с доводчиком (софт)", "kp/v3.jpg"),
+]
+PRICES = json.load(open(os.path.join(HERE, "prices.json"))) if os.path.exists(os.path.join(HERE, "prices.json")) else {}
+cw, Y1 = 124, 44
+for i, (vn, a, b, p) in enumerate(VARS):
+    x = 14 + i * (cw + 10)
+    e(f'<rect x="{x}" y="{Y1}" width="{cw}" height="150" rx="1.5" fill="#f7f6f4" stroke="#e2e2e2" stroke-width="0.25"/>')
+    t(x + 6, Y1 + 9, vn, 2.6, fill=GREY)
+    t(x + 6, Y1 + 16, a, 3.6, weight="bold")
+    t(x + 6, Y1 + 21.5, b, 2.4, fill=GREY)
+    if p and os.path.exists(os.path.join(HERE, p)):
+        img(p, x + 6, Y1 + 26, cw - 12, 84, "slice")
+    else:
+        e(f'<rect x="{x + 6}" y="{Y1 + 26}" width="{cw - 12}" height="84" rx="1.2" fill="#fff" stroke="#d9d9d9" stroke-width="0.3" stroke-dasharray="1.5 1"/>')
+        t(x + cw / 2, Y1 + 69, "фото — после согласования", 2.4, "middle", fill=GREY)
+    ln(x + 6, Y1 + 118, x + cw - 6, Y1 + 118, 0.3, INK)
+    t(x + 6, Y1 + 126, "Стоимость", 2.4, fill=GREY)
+    t(x + cw - 6, Y1 + 141, PRICES.get(str(i + 1), "по расчёту"), 6.0, "end")
+
+YB = 208
+t(14, YB, "Сроки", 3.3, weight="bold")
+ln(14, YB + 2.5, 200, YB + 2.5, 0.35, INK)
+t(14, YB + 11, "45–50 рабочих дней", 5.0)
+t(14, YB + 18, "со дня оплаты", 2.6, fill=GREY)
+t(220, YB, "Не входит в стоимость", 3.3, weight="bold")
+ln(220, YB + 2.5, 406, YB + 2.5, 0.35, INK)
+for i, s_ in enumerate(("Столешница", "Накладные ручки", "Подключение электрики", "Подключение сантехники")):
+    yy = YB + 9 + i * 6.5
+    e(f'<circle cx="{221.5}" cy="{yy - 1}" r="0.8" fill="{INK}"/>')
+    t(225, yy, s_, 2.9, weight="bold")
+    ln(220, yy + 2.6, 406, yy + 2.6)
+t(14, 280, "Во всех вариантах одинаковы корпус, фасады, витрина, колонна Firmax, петли Blum и профиль Gola — см. стр. 03.", 2.4, fill=GREY)
+with open(os.path.join(HERE, "list4.svg"), "w") as f:
     f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{H}mm" viewBox="0 0 {W} {H}">{"".join(o)}</svg>')
