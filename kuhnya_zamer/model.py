@@ -109,7 +109,9 @@ def model():
     b(XT, WALL, 0, D_TALL - F, 0, Z_BOX, "veneer_c")
     b(XT, WALL, D_TALL - 80, D_TALL - 64, 0, PL, "veneer")
     g0, g1 = XT + 1.5, XT + 598.5
-    b(g0, g1, D_TALL - F, D_TALL, PL + 3, Z_BOX - 3, "black")
+    for fx0, fx1, fz0, fz1 in ((g0, g0 + 22, PL + 3, Z_BOX - 3), (g1 - 22, g1, PL + 3, Z_BOX - 3),
+                               (g0 + 22, g1 - 22, PL + 3, PL + 25), (g0 + 22, g1 - 22, Z_BOX - 25, Z_BOX - 3)):
+        b(fx0, fx1, D_TALL - F, D_TALL, fz0, fz1, "black")
     b(g0 + 22, g1 - 22, D_TALL - 4, D_TALL + 1, PL + 25, Z_BOX - 25, "glass")
     for z in range(470, 2400, 360):
         b(XT + F + 10, XT + 600 - F - 10, 40, D_TALL - 40, z, z + 8, "glass_shelf")
