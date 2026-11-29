@@ -105,7 +105,7 @@ e(f'<rect width="{W}" height="{H}" fill="#fff"/>')
 e(f'<rect x="14" y="10" width="392" height="2.2" fill="{INK}"/>')
 t(14, 22, "RUSTAMYAN", 3.0, weight="bold", ls=1.2)
 t(210, 22, "Коммерческое предложение · 29.11.2026", 2.5, "middle", fill=GREY)
-t(406, 22, "03", 2.6, "end", fill=GREY)
+t(406, 22, "01", 2.6, "end", fill=GREY)
 t(14, 35, "Позиция 01", 2.6, fill=GREY)
 t(34, 35.4, "Кухня", 6.2, weight="normal")
 t(406, 35, "Кухня-гостиная · стена 5580", 2.8, "end")
@@ -166,7 +166,7 @@ cw = 94
 for i, (p, a, b) in enumerate(cards):
     x = 14 + i * (cw + 5.33)
     if p:
-        img(p, x, YP + 3, 34, 34, "slice")
+        img(p, x, YP + 3, 34, 34, "meet" if "column" in p else "slice")
     else:
         draw_column(x, YP + 3, 34, 34)
     t(x + 38, YP + 10, a, 2.6, weight="bold")
@@ -182,7 +182,7 @@ e(f'<rect width="{W}" height="{H}" fill="#fff"/>')
 e(f'<rect x="14" y="10" width="392" height="2.2" fill="{INK}"/>')
 t(14, 22, "RUSTAMYAN", 3.0, weight="bold", ls=1.2)
 t(210, 22, "Коммерческое предложение · 29.11.2026", 2.5, "middle", fill=GREY)
-t(406, 22, "04", 2.6, "end", fill=GREY)
+t(406, 22, "02", 2.6, "end", fill=GREY)
 t(14, 35, "Позиция 01", 2.6, fill=GREY)
 t(34, 35.4, "Кухня — варианты и стоимость", 6.2)
 t(406, 35, "Отличие вариантов — выкатные ящики", 2.8, "end")
@@ -201,7 +201,7 @@ for i, (vn, a, b, p) in enumerate(VARS):
     t(x + 6, Y1 + 16, a, 3.6, weight="bold")
     t(x + 6, Y1 + 21.5, b, 2.4, fill=GREY)
     if p and os.path.exists(os.path.join(HERE, p)):
-        img(p, x + 6, Y1 + 26, cw - 12, 84, "slice")
+        img(p, x + 6, Y1 + 26, cw - 12, 84, "meet" if "v3" in p else "slice", bg="#232627" if "v3" in p else "#fff")
     elif i == 1:
         draw_glass_drawer(x + 6, Y1 + 26, cw - 12, 84)
     else:
@@ -222,6 +222,6 @@ for i, s_ in enumerate(("Столешница", "Накладные ручки",
     e(f'<circle cx="{221.5}" cy="{yy - 1}" r="0.8" fill="{INK}"/>')
     t(225, yy, s_, 2.9, weight="bold")
     ln(220, yy + 2.6, 406, yy + 2.6)
-t(14, 280, "Во всех вариантах одинаковы корпус, фасады, витрина, колонна Firmax, петли Blum и профиль Gola — см. стр. 03.", 2.4, fill=GREY)
+t(14, 280, "Во всех вариантах одинаковы корпус, фасады, витрина, колонна Firmax, петли Blum и профиль Gola — см. стр. 01.", 2.4, fill=GREY)
 with open(os.path.join(HERE, "list4.svg"), "w") as f:
     f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{H}mm" viewBox="0 0 {W} {H}">{"".join(o)}</svg>')

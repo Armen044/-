@@ -33,6 +33,7 @@ const fs = require('fs');
     out.push(d + '/' + n + '.pdf');
   }
   await b.close();
-  execFileSync('pdfunite', [...out, d + '/kuhnya_zamer.pdf']);
+  execFileSync('pdfunite', [out[0], out[1], d + '/kuhnya_chertezh.pdf']);
+  execFileSync('pdfunite', [out[2], out[3], d + '/kuhnya_kp.pdf']);
   out.forEach(f => fs.unlinkSync(f));
 })();
