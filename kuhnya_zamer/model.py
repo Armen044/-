@@ -5,8 +5,9 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WALL, BOX_D, BOX_H, Z_BOX = 5580, 380, 230, 2565
-H = Z_BOX + BOX_H                                  # 2795
+WALL, BOX_D, H = 5580, 380, 2795
+BOX_H = 330                                        # короб с обшивкой: +100 к замеру 230
+Z_BOX = H - BOX_H                                  # 2465
 WIN = (1910, 2880, 1000, 2350)                     # окно x0, x1, низ, верх (высоты уточнить)
 DOOR = (4520, 5435)
 T, F = 16, 19
@@ -18,8 +19,15 @@ X_FR = F + GAP_FR + FRIDGE[0] + GAP_FR + F         # 1108
 Z_FRT = FRIDGE[1] + GAP_FR                         # 1905
 D_FR = D_TALL - RECESS                             # 665
 XT = WALL - 900                                    # 4680 — пеналы 600 + 300 до угла
-BASE = [(600, "oven"), (300, "drawers"), (800, "sink"), (600, "dw"), (636, "drawers"), (636, "drawers")]
-assert sum(w for w, _ in BASE) == XT - X_FR
+BASE = [(900, "drawers"), (600, "oven"), (600, "dw"), (570, "drawers"), (750, "sink"), (150, "bottle")]
+X_B0 = XT - sum(w for w, _ in BASE)                # 1110: 2 мм компенсация у пенала холодильника
+assert 0 <= X_B0 - X_FR <= 5
+OFF = {}
+_x = X_B0
+for _w, _k in BASE:
+    OFF.setdefault(_k, _x)
+    _x += _w
+Z_COL = 2000                                       # фасад выкатной колонны; выше — отдельная дверь
 Z_U0 = 1500
 UPPER = [(X_FR, WIN[0] - 50, 2), (WIN[1] + 50, XT, 4)]
 DRW = [(PL + 3, 451), (483, 656), (659, ZB - 30)]
@@ -59,7 +67,7 @@ def model():
     # нижний ряд
     b(X_FR, XT, DC - 80, DC - 64, 0, PL, "plinth")
     b(X_FR, XT, 0, DC, PL, ZB, "carcass")
-    x = X_FR
+    x = X_B0
     yf0, yf1 = DC, DC + F
     for w, k in BASE:
         a, c = x + 1.5, x + w - 1.5
@@ -79,8 +87,9 @@ def model():
             b(a, c, yf0, yf1, PL + 3, ZB - 30, "enamel")
         x += w
     b(X_FR, XT, 0, D_TOP, ZB, ZB + CT, "top")
-    b(X_FR + 10, X_FR + 590, 60, 580, ZB + CT, ZB + CT + 5, "black")
-    sx = X_FR + 900 + 400
+    hx = OFF["oven"]
+    b(hx + 10, hx + 590, 60, 580, ZB + CT, ZB + CT + 5, "black")
+    sx = OFF["sink"] + 375
     b(sx - 350, sx + 350, 90, 560, ZB + CT - 1, ZB + CT + 2, "sink")
     b(sx - 20, sx + 20, 40, 80, ZB + CT, ZB + CT + 320, "black")
     b(sx - 15, sx + 15, 40, 230, ZB + CT + 300, ZB + CT + 325, "black")
@@ -101,16 +110,17 @@ def model():
         b(XT + F + 10, XT + 600 - F - 10, 40, D_TALL - 40, z, z + 8, "glass_shelf")
     for xx in (XT + F, XT + 600 - F - 12):
         b(xx, xx + 12, D_TALL - 70, D_TALL - 55, PL + 40, Z_BOX - 40, "led")
-    b(XT + 601.5, WALL - 1.5, D_TALL - F, D_TALL, PL + 3, Z_BOX - 3, "veneer")
+    b(XT + 601.5, WALL - 1.5, D_TALL - F, D_TALL, PL + 3, Z_COL, "veneer")
+    b(XT + 601.5, WALL - 1.5, D_TALL - F, D_TALL, Z_COL + 3, Z_BOX - 3, "veneer")
     b(XT + 601.5, XT + 616, D_TALL, D_TALL + 22, 1100, 1900, "walnut_solid")
     return M
 
 
 ANCHORS = {   # точки для выносок и размеров
     "box": (700, D_FR, 2700), "above_fr": (700, D_FR, 2250), "fridge": (500, 40 + FRIDGE[2] + 8, 1500),
-    "upper": (3300, D_UP, 2100), "gola": (1858, DC + F, 467), "top": (3600, 450, ZB + CT),
-    "glass": (XT + 300, D_TALL, 1700), "column": (XT + 750, D_TALL, 1300), "handle": (XT + 608, D_TALL + 22, 1500),
-    "window": (2395, 0, 2200), "sink": (sx := X_FR + 1300, 330, ZB + CT), "hob": (X_FR + 300, 320, ZB + CT + 5),
+    "upper": (3300, D_UP, 2100), "gola": (X_B0 + 450, DC + F, 467), "top": (3600, 450, ZB + CT),
+    "glass": (XT + 300, D_TALL, 1700), "column": (XT + 750, D_TALL, 1300), "col_top": (XT + 750, D_TALL, 2250), "handle": (XT + 608, D_TALL + 22, 1500),
+    "window": (2395, 0, 2200), "sink": (OFF["sink"] + 375, 330, ZB + CT), "hob": (OFF["oven"] + 300, 320, ZB + CT + 5), "dw": (OFF["dw"] + 300, DC + F, 500),
 }
 
 
