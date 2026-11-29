@@ -17,7 +17,8 @@ GAP_FR, RECESS = 80, 60
 FRIDGE = (910, 1825, 695)
 X_FR = F + GAP_FR + FRIDGE[0] + GAP_FR + F         # 1108
 Z_FRT = FRIDGE[1] + GAP_FR                         # 1905
-D_FR = D_TALL - RECESS                             # 665
+D_FR = D_TALL                                      # боковины пенала холодильника — полная глубина 725
+FRAME_Y = D_TALL - RECESS                          # 665 — лицо рамки 80 вокруг холодильника (утоплена на 60)
 XT = WALL - 900                                    # 4680 — пеналы 600 + 300 до угла
 BASE = [(900, "drawers"), (600, "oven"), (600, "dw"), (570, "drawers"), (750, "sink"), (150, "bottle")]
 X_B0 = XT - sum(w for w, _ in BASE)                # 1110: 2 мм компенсация у пенала холодильника
@@ -52,15 +53,19 @@ def model():
         b(a, c, 0, d, Z_BOX, H, "veneer")
     # холодильник
     fx = F + GAP_FR
-    b(fx, fx + FRIDGE[0], 40, 40 + FRIDGE[2], 10, FRIDGE[1], "steel")
-    b(fx + 5, fx + FRIDGE[0] / 2 - 3, 40 + FRIDGE[2], 40 + FRIDGE[2] + 8, 1130, FRIDGE[1] - 5, "steel_d")
-    b(fx + FRIDGE[0] / 2 + 3, fx + FRIDGE[0] - 5, 40 + FRIDGE[2], 40 + FRIDGE[2] + 8, 1130, FRIDGE[1] - 5, "steel_d")
-    b(fx + 5, fx + FRIDGE[0] - 5, 40 + FRIDGE[2], 40 + FRIDGE[2] + 8, 15, 1122, "steel_d")
+    b(fx, fx + FRIDGE[0], 20, 20 + FRIDGE[2], 10, FRIDGE[1] - 1, "steel")
+    b(fx + 5, fx + FRIDGE[0] / 2 - 3, 20 + FRIDGE[2], 20 + FRIDGE[2] + 8, 1130, FRIDGE[1] - 5, "steel_d")
+    b(fx + FRIDGE[0] / 2 + 3, fx + FRIDGE[0] - 5, 20 + FRIDGE[2], 20 + FRIDGE[2] + 8, 1130, FRIDGE[1] - 5, "steel_d")
+    b(fx + 5, fx + FRIDGE[0] - 5, 20 + FRIDGE[2], 20 + FRIDGE[2] + 8, 15, 1122, "steel_d")
     for xx in (fx + FRIDGE[0] / 2 - 45, fx + FRIDGE[0] / 2 + 30):
-        b(xx, xx + 15, 40 + FRIDGE[2] + 8, 40 + FRIDGE[2] + 40, 1250, 1750, "handle")
+        b(xx, xx + 15, 20 + FRIDGE[2] + 8, 20 + FRIDGE[2] + 40, 1250, 1750, "handle")
     b(0, F, 0, D_FR, 0, Z_BOX, "veneer")
     b(X_FR - F, X_FR, 0, D_FR, 0, Z_BOX, "veneer")
     b(F, X_FR - F, 0, D_FR - F, Z_FRT, Z_FRT + T, "carcass")
+    # рамка из шпона 80 мм вокруг холодильника: слева, справа, сверху; утоплена на 60
+    b(F, F + GAP_FR, FRAME_Y - F, FRAME_Y, 0, Z_FRT, "veneer")
+    b(X_FR - F - GAP_FR, X_FR - F, FRAME_Y - F, FRAME_Y, 0, Z_FRT, "veneer")
+    b(F + GAP_FR, X_FR - F - GAP_FR, FRAME_Y - F, FRAME_Y, FRIDGE[1], Z_FRT, "veneer")
     for i in range(2):
         a = F + i * (X_FR - 2 * F) / 2
         b(a + 1.5, a + (X_FR - 2 * F) / 2 - 1.5, D_FR - F, D_FR, Z_FRT + 3, Z_BOX - 3, "veneer")
@@ -117,7 +122,7 @@ def model():
 
 
 ANCHORS = {   # точки для выносок и размеров
-    "box": (700, D_FR, 2700), "above_fr": (700, D_FR, 2250), "fridge": (500, 40 + FRIDGE[2] + 8, 1500),
+    "box": (700, D_FR, 2700), "above_fr": (700, D_FR, 2250), "fridge": (500, 20 + FRIDGE[2] + 8, 1500), "frame": (F + 40, FRAME_Y, 1000),
     "upper": (3300, D_UP, 2100), "gola": (X_B0 + 450, DC + F, 467), "top": (3600, 450, ZB + CT),
     "glass": (XT + 300, D_TALL, 1700), "column": (XT + 750, D_TALL, 1300), "col_top": (XT + 750, D_TALL, 2250), "handle": (XT + 608, D_TALL + 22, 1500),
     "window": (2395, 0, 2200), "sink": (OFF["sink"] + 375, 330, ZB + CT), "hob": (OFF["oven"] + 300, 320, ZB + CT + 5), "dw": (OFF["dw"] + 300, DC + F, 500),

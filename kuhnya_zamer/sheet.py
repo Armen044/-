@@ -31,7 +31,7 @@ DIMS.append(((WALL + 850, D_TALL, 0), (WALL + 850, D_TALL, H), str(H), "h"))
 DIMS.append(((WALL + 60, 0, -5), (WALL + 60, D_TALL, -5), "725", "d"))
 DIMS.append(((X_FR + 40, 0, ZB + CT + 4), (X_FR + 40, D_TOP, ZB + CT + 4), "700", "d"))
 DIMS.append(((WIN[1] + 80, 0, Z_U0 - 6), (WIN[1] + 80, D_UP, Z_U0 - 6), "400", "d"))
-DIMS.append(((-60, 0, -5), (-60, D_FR, -5), "665", "d"))
+DIMS.append(((-60, 0, -5), (-60, D_FR, -5), "725", "d"))
 ANCH = json.load(open(os.path.join(HERE, "model.json")))["anchors"] if os.path.exists(os.path.join(HERE, "model.json")) else {}
 KEYS = list(ANCH)
 
@@ -76,7 +76,8 @@ class Sheet:
 LABELS = {
     "box": ("L", ["Короб h 330 (230 + 100)", "обшивка — шпон ореха"]),
     "above_fr": ("L", ["Шкаф над холодильником", "фасады МДФ шпон ореха"]),
-    "fridge": ("L", ["Kuppersberg NFFD 185 DX", "910 × 1825, зазоры 80,", "планки утоплены на 60"]),
+    "fridge": ("L", ["Kuppersberg NFFD 185 DX", "910 × 1825"]),
+    "frame": ("L", ["Рамка 80 из шпона вокруг", "холодильника, утоплена на 60", "(725 − 60 = 665)"]),
     "hob": ("L", ["Варочная панель 600", "под окном, духовой шкаф 600"]),
     "dw": ("L", ["Посудомойка 600", "встраиваемая"]),
     "gola": ("L", ["Gola профиль L + C", "ящики Blum MERIVOBOX"]),
@@ -169,6 +170,9 @@ def sheet2():
     R(0, Z_BOX, WALL, H, "url(#ven)")
     R(0, 0, F, Z_BOX, "url(#ven)")
     R(X_FR - F, 0, X_FR, Z_BOX, "url(#ven)")
+    R(F, 0, F + GAP_FR, Z_FRT, "url(#ven)")
+    R(X_FR - F - GAP_FR, 0, X_FR - F, Z_FRT, "url(#ven)")
+    R(F + GAP_FR, FRIDGE[1], X_FR - F - GAP_FR, Z_FRT, "url(#ven)")
     R(F + GAP_FR, 0, F + GAP_FR + FRIDGE[0], FRIDGE[1], "#c4c7ca")
     x, y = f(X_FR / 2, 900)
     s.t(x, y, "NFFD 185 DX", 2.0, fill="#333")
@@ -251,7 +255,9 @@ def sheet2():
     Rp(0, 0, WALL, BOX_D, "none", "#888", 0.15)
     Rp(0, 0, F, D_FR, "url(#ven)")
     Rp(X_FR - F, 0, X_FR, D_FR, "url(#ven)")
-    Rp(F + GAP_FR, 40, F + GAP_FR + FRIDGE[0], 40 + FRIDGE[2], "#c4c7ca")
+    Rp(F, FRAME_Y - F, F + GAP_FR, FRAME_Y, "url(#ven)")
+    Rp(X_FR - F - GAP_FR, FRAME_Y - F, X_FR - F, FRAME_Y, "url(#ven)")
+    Rp(F + GAP_FR, 20, F + GAP_FR + FRIDGE[0], 20 + FRIDGE[2], "#c4c7ca")
     Rp(X_FR, 0, XT, D_TOP, "#efede8")
     Rp(OFF["oven"] + 10, 60, OFF["oven"] + 590, 580, "#1d1e20")
     Rp(OFF["sink"] + 25, 90, OFF["sink"] + 725, 560, "#cfd2d4")
@@ -267,7 +273,8 @@ def sheet2():
     dh(p(X_B0, 0)[0], p(XT, 0)[0], p(0, D_TALL)[1] + 10, f"столешница {XT - X_B0} × 700", 1.8)
     dv(p(0, 0)[1], p(0, D_TALL)[1], p(WALL, 0)[0] + 4, "725")
     dv(p(0, 0)[1], p(0, D_TOP)[1], p(X_FR, 0)[0] + 3, "700")
-    dv(p(0, 0)[1], p(0, D_FR)[1], X - 3, "665", 1.7, -1.5)
+    dv(p(0, 0)[1], p(0, D_FR)[1], X - 3, "725", 1.7, -1.5)
+    dv(p(0, 0)[1], p(0, FRAME_Y)[1], X + 1.5, "665", 1.5, 1.5)
     s.t(X + WALL * K / 2, Y - 5, "ПЛАН (пунктир — верхние шкафы 400, тонкая линия — короб 380, серым — дверь за кухней)", 2.6, weight="bold")
     X2, Y2 = 300, 178
     s.t(X2, Y2, "Примечания", 3, "start", "bold")
@@ -275,7 +282,9 @@ def sheet2():
         "• Кухня на всю стену 5580; дверь справа закрывается пеналами.",
         "• Холодильник Kuppersberg NFFD 185 DX 910 × 1825 (глубину",
         "  ~695 сверить по паспорту): зазоры 80 с боков и сверху,",
-        "  ниша 1070 × 1905; планки ниши утоплены на 60 от фасадов.",
+        "  ниша 1070 × 1905. Боковины пенала — 725; вокруг холодильника",
+        "  рамка из шпона шириной 80, утоплена на 60 (лицо на 665),",
+        "  чтобы не мешать открыванию дверей.",
         "• Столешница 700; пеналы 725 — столешница не выступает.",
         "• Верхние шкафы 400 (корпус 380 — по коробу), высота 965.",
         "• Варочная под окном — вытяжку не повесить: нужна встраиваемая",
