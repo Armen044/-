@@ -37,6 +37,49 @@ def img(path, x, y, w, h, fit="slice", border=True, bg="#fff"):
         e(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.2" fill="none" stroke="#e2e2e2" stroke-width="0.25"/>')
 
 
+
+def draw_glass_drawer(x, y, w, h):
+    """Ящик Blum со стеклянной боковиной (по фото заказчика)."""
+    e(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.2" fill="#efece7"/>')
+    bx, by, bw, bh = x + w * 0.08, y + h * 0.45, w * 0.62, h * 0.28
+    d = w * 0.12
+    e(f'<path d="M{bx} {by} l{d} {-d * 0.55} h{bw} l{-d} {d * 0.55}Z" fill="#cfd1d3" stroke="#777" stroke-width="0.25"/>')
+    e(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" fill="#b9bcbf" stroke="#666" stroke-width="0.25"/>')
+    e(f'<rect x="{bx}" y="{by - h * 0.2}" width="{bw}" height="{h * 0.2}" fill="#d8ecf2" fill-opacity="0.55" stroke="#8aa" stroke-width="0.25"/>')
+    e(f'<rect x="{bx + bw * 0.25}" y="{by - h * 0.12}" width="{bw * 0.12}" height="{h * 0.12}" fill="#7a7d80" opacity="0.6"/>')
+    e(f'<rect x="{bx + bw * 0.5}" y="{by - h * 0.15}" width="{bw * 0.1}" height="{h * 0.15}" fill="#c7a77d" opacity="0.6"/>')
+    e(f'<path d="M{bx + bw} {by - h * 0.32} l{w * 0.16} {-h * 0.08} v{h * 0.72} l{-w * 0.16} {h * 0.08}Z" fill="#d9d2c6" stroke="#777" stroke-width="0.3"/>')
+    e(f'<rect x="{bx + bw * 0.82}" y="{by + bh * 0.62}" width="{bw * 0.12}" height="{bh * 0.12}" fill="#fff" stroke="#999" stroke-width="0.15"/>')
+    t(bx + bw * 0.88, by + bh * 0.71, "blum", 1.2, "middle", fill="#555")
+
+
+def draw_martbox(x, y, w, h):
+    """Ящики М'АРТБОКС — чёрные, с доводчиком."""
+    e(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.2" fill="#2a2c2e"/>')
+    e(f'<rect x="{x}" y="{y}" width="{w * 0.24}" height="{h}" fill="#1e2021"/>')
+    e(f'<text transform="translate({x + w * 0.14} {y + h * 0.62}) rotate(-90)" font-family="{FONT}" font-size="{h * 0.09:.2f}" fill="#fff" letter-spacing="0.4">М’АРТБОКС</text>')
+    for i in range(3):
+        yy = y + h * (0.16 + i * 0.26)
+        e(f'<path d="M{x + w * 0.3} {yy} h{w * 0.45} l{w * 0.2} {-h * 0.08} v{h * 0.2} l{-w * 0.2} {h * 0.08} h{-w * 0.45}Z" fill="#3c3f42" stroke="#111" stroke-width="0.3"/>')
+        e(f'<rect x="{x + w * 0.3}" y="{yy}" width="{w * 0.45}" height="{h * 0.2}" fill="#4a4d51" stroke="#111" stroke-width="0.3"/>')
+    e(f'<rect x="{x + w * 0.36}" y="{y + h * 0.86}" width="{w * 0.5}" height="{h * 0.08}" rx="{h * 0.04}" fill="#b3273a"/>')
+    t(x + w * 0.61, y + h * 0.915, "с доводчиком / софт", h * 0.04, "middle", "bold", "#fff")
+
+
+def draw_column(x, y, w, h):
+    """Выкатная колонна Firmax 300 — рама и 6 корзин со стеклянными бортами."""
+    e(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.2" fill="#fff" stroke="#e2e2e2" stroke-width="0.25"/>')
+    cx, top, bot = x + w * 0.5, y + h * 0.06, y + h * 0.94
+    e(f'<rect x="{cx - w * 0.2}" y="{top}" width="{w * 0.4}" height="{h * 0.025}" fill="#ddd" stroke="#999" stroke-width="0.2"/>')
+    for dx in (-0.12, 0.1):
+        e(f'<rect x="{cx + w * dx}" y="{top}" width="{w * 0.025}" height="{bot - top}" fill="#6a6d70"/>')
+    for i in range(6):
+        yy = y + h * (0.24 + i * 0.115)
+        e(f'<path d="M{cx - w * 0.27} {yy} h{w * 0.48} l{w * 0.06} {-h * 0.03} h{-w * 0.48}Z" fill="#cfe3ea" stroke="#6a6d70" stroke-width="0.2"/>')
+        e(f'<rect x="{cx - w * 0.27}" y="{yy}" width="{w * 0.48}" height="{h * 0.05}" fill="#4d5053" stroke="#2a2a2a" stroke-width="0.2"/>')
+    e(f'<rect x="{cx - w * 0.13}" y="{bot - h * 0.05}" width="{w * 0.24}" height="{h * 0.05}" fill="#c9c9c9" stroke="#888" stroke-width="0.2"/>')
+
+
 def table(x, y, w, title, rows, cols):
     t(x, y, title, 3.3, weight="bold")
     ln(x, y + 2.5, x + w, y + 2.5, 0.35, INK)
@@ -125,10 +168,7 @@ for i, (p, a, b) in enumerate(cards):
     if p:
         img(p, x, YP + 3, 34, 34, "slice")
     else:
-        e(f'<rect x="{x}" y="{YP + 3}" width="34" height="34" rx="1.2" fill="#f3f3f3" stroke="#e2e2e2" stroke-width="0.25"/>')
-        for k in range(4):
-            e(f'<rect x="{x + 9}" y="{YP + 7 + k * 7}" width="16" height="5" rx="0.6" fill="none" stroke="#999" stroke-width="0.3"/>')
-        e(f'<rect x="{x + 7}" y="{YP + 5}" width="20" height="30" rx="0.8" fill="none" stroke="#777" stroke-width="0.35"/>')
+        draw_column(x, YP + 3, 34, 34)
     t(x + 38, YP + 10, a, 2.6, weight="bold")
     t(x + 38, YP + 14.5, b, 2.2, fill=GREY)
 
@@ -162,9 +202,10 @@ for i, (vn, a, b, p) in enumerate(VARS):
     t(x + 6, Y1 + 21.5, b, 2.4, fill=GREY)
     if p and os.path.exists(os.path.join(HERE, p)):
         img(p, x + 6, Y1 + 26, cw - 12, 84, "slice")
+    elif i == 1:
+        draw_glass_drawer(x + 6, Y1 + 26, cw - 12, 84)
     else:
-        e(f'<rect x="{x + 6}" y="{Y1 + 26}" width="{cw - 12}" height="84" rx="1.2" fill="#fff" stroke="#d9d9d9" stroke-width="0.3" stroke-dasharray="1.5 1"/>')
-        t(x + cw / 2, Y1 + 69, "фото — после согласования", 2.4, "middle", fill=GREY)
+        draw_martbox(x + 6, Y1 + 26, cw - 12, 84)
     ln(x + 6, Y1 + 118, x + cw - 6, Y1 + 118, 0.3, INK)
     t(x + 6, Y1 + 126, "Стоимость", 2.4, fill=GREY)
     t(x + cw - 6, Y1 + 141, PRICES.get(str(i + 1), "по расчёту"), 6.0, "end")
