@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Лист 3 — коммерческое предложение (оформление по примеру заказчика)."""
+import base64
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FONT = "DejaVu Sans, Arial, sans-serif"
+INK, GREY, LINE = "#1a1a1a", "#7a7a7a", "#cfcfcf"
+o = []
+
+
+def e(x):
+    o.append(x)
+
+
+def t(x, y, s, size=2.6, anchor="start", weight="normal", fill=INK, ls=0):
+    e(f'<text x="{x:.2f}" y="{y:.2f}" font-family="{FONT}" font-size="{size}" text-anchor="{anchor}" '
+      f'font-weight="{weight}" fill="{fill}" letter-spacing="{ls}">{s}</text>')
+
+
+def ln(x1, y1, x2, y2, w=0.2, c=LINE):
+    e(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c}" stroke-width="{w}"/>')
+
+
+_n = [0]
+
+
+def img(path, x, y, w, h, fit="slice", border=True, bg="#fff"):
+    _n[0] += 1
+    b64 = base64.b64encode(open(os.path.join(HERE, path), "rb").read()).decode()
+    e(f'<clipPath id="c{_n[0]}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.2"/></clipPath>'
+      f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.2" fill="{bg}"/>'
+      f'<image x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid {fit}" clip-path="url(#c{_n[0]})" '
+      f'href="data:image/jpeg;base64,{b64}"/>')
+    if border:
+        e(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.2" fill="none" stroke="#e2e2e2" stroke-width="0.25"/>')
+
+
+def table(x, y, w, title, rows, cols):
+    t(x, y, title, 3.3, weight="bold")
+    ln(x, y + 2.5, x + w, y + 2.5, 0.35, INK)
+    yy = y + 2.5
+    for r in rows:
+        lines = max(len(c.split("\n")) for c in r)
+        h = 3.6 + lines * 3.1
+        for (cx, cw), c in zip(cols, r):
+            for i, part in enumerate(c.split("\n")):
+                bold = cx == cols[0][0]
+                t(x + cx, yy + 4.6 + i * 3.2, part, 2.35, weight="bold" if bold else "normal",
+                  fill=INK if bold or cx != cols[-1][0] else GREY,
+                  anchor="end" if cx == cols[-1][0] and cw == "end" else "start")
+        yy += h
+        ln(x, yy, x + w, yy)
+    return yy
+
+
+W, H = 420, 297
+e(f'<rect width="{W}" height="{H}" fill="#fff"/>')
+e(f'<rect x="14" y="10" width="392" height="2.2" fill="{INK}"/>')
+t(14, 22, "RUSTAMYAN", 3.0, weight="bold", ls=1.2)
+t(210, 22, "Коммерческое предложение · 29.11.2026", 2.5, "middle", fill=GREY)
+t(406, 22, "03", 2.6, "end", fill=GREY)
+t(14, 35, "Позиция 01", 2.6, fill=GREY)
+t(34, 35.4, "Кухня", 6.2, weight="normal")
+t(406, 35, "Кухня-гостиная · стена 5580", 2.8, "end")
+
+# ---- ряд изображений
+Y0, HH = 42, 84
+img("kp/axo.jpg", 14, Y0, 150, HH, "meet")
+img("kp/drawing.jpg", 168, Y0, 136, HH, "meet")
+# карточка шпона
+e(f'<rect x="308" y="{Y0}" width="98" height="{HH}" rx="1.2" fill="#f7f6f4" stroke="#e2e2e2" stroke-width="0.25"/>')
+img("kp/veneer.jpg", 312, Y0 + 4, 50, HH - 8, "slice", False)
+t(366, Y0 + 10, "Орех американский", 3.0, weight="bold")
+t(366, Y0 + 14.5, "натуральный шпон", 2.4, fill=GREY)
+e(f'<rect x="366" y="{Y0 + 19}" width="22" height="5" rx="1" fill="#e9d48a"/>')
+t(377, Y0 + 22.4, "основной", 2.1, "middle")
+for i, (a, b) in enumerate((("Где", "пеналы, витрина,"), ("", "шкаф над холод.,"), ("", "обшивка короба"),
+                            ("Покрытие", "лак, матовый"), ("Текстура", "вертикально"))):
+    t(366, Y0 + 32 + i * 4.6, a, 2.1, fill=GREY)
+    t(380, Y0 + 32 + i * 4.6, b, 2.1)
+img("kp/veneer2.jpg", 366, Y0 + 58, 36, 22, "slice", False)
+for x, s in ((14, "Визуализация"), (168, "Чертёж"), (308, "Материал")):
+    t(x, Y0 + HH + 5, s, 2.3, fill=GREY)
+
+# ---- таблицы
+YT = Y0 + HH + 17
+mat_cols = [(0, ""), (34, ""), (82, "")]
+mats = [
+    ("Корпус", "ЛДСП Egger, 16 мм", "задняя стенка — ЛДСП 16 мм\nв цвет корпуса"),
+    ("Фасад 1\n(низ, верх)", "МДФ", "эмаль, двусторонняя покраска;\n% блеска лака — по согласованию"),
+    ("Фасад 2\n(пеналы)", "МДФ", "шпон американский орех"),
+    ("Витрина", "корпус — шпон\nамериканский орех", "стеклянные полки, подсветка"),
+    ("Фасад 3\n(витрина)", "алюм. рамка, чёрная", "стекло — по согласованию"),
+    ("Обшивка короба", "МДФ", "шпон американский орех"),
+    ("Столешница", "700 мм", "материал — по согласованию"),
+]
+table(14, YT, 186, "Материалы", mats, mat_cols)
+fit_cols = [(0, ""), (30, ""), (186, "end")]
+fits = [
+    ("Петли", "Blum CLIP top BLUMOTION, с доводчиком", "вкл. в стоимость"),
+    ("Ящики", "Blum MERIVOBOX, полное выдвижение", "вкл. в стоимость"),
+    ("Колонна", "выкатная Firmax, 300 мм", "вкл. в стоимость"),
+    ("Ручки", "профиль Gola, чёрный", "вкл. в стоимость"),
+    ("Верхние шкафы", "над рабочей зоной — двойное дно\nс профилем Gola, чёрный", "вкл. в стоимость"),
+    ("Подсветка", "витрина, рабочая зона — по ТЗ", "вкл. в стоимость"),
+    ("Холодильник", "Kuppersberg NFFD 185 DX, рамка шпон", "техника заказчика"),
+]
+table(220, YT, 186, "Фурнитура и подсветка", fits, fit_cols)
+
+# ---- фото фурнитуры
+YP = 232
+t(14, YP - 3, "Фурнитура", 3.3, weight="bold")
+ln(14, YP - 0.5, 406, YP - 0.5, 0.35, INK)
+cards = [("kp/drawer1.jpg", "Blum MERIVOBOX", "высокий ящик с рейлингом"),
+         ("kp/drawer2.jpg", "Blum MERIVOBOX", "ящик, полное выдвижение"),
+         (None, "Firmax, колонна 300", "выкатная, фото — после согласования"),
+         ("kp/veneer2.jpg", "Шпон ам. орех", "текстура фасадов")]
+cw = 94
+for i, (p, a, b) in enumerate(cards):
+    x = 14 + i * (cw + 5.33)
+    if p:
+        img(p, x, YP + 3, 34, 34, "slice")
+    else:
+        e(f'<rect x="{x}" y="{YP + 3}" width="34" height="34" rx="1.2" fill="#f3f3f3" stroke="#e2e2e2" stroke-width="0.25"/>')
+        for k in range(4):
+            e(f'<rect x="{x + 9}" y="{YP + 7 + k * 7}" width="16" height="5" rx="0.6" fill="none" stroke="#999" stroke-width="0.3"/>')
+        e(f'<rect x="{x + 7}" y="{YP + 5}" width="20" height="30" rx="0.8" fill="none" stroke="#777" stroke-width="0.35"/>')
+    t(x + 38, YP + 10, a, 2.6, weight="bold")
+    t(x + 38, YP + 14.5, b, 2.2, fill=GREY)
+
+# ---- итог
+YS = 272
+ln(14, YS, 406, YS, 0.5, INK)
+for x, a, b, anc in ((14, "Количество", "1 комплект", "start"), (110, "Цена за единицу", "по расчёту", "start"),
+                     (210, "Скидка", "—", "start"), (406, "Стоимость позиции", "по расчёту", "end")):
+    t(x, YS + 6, a, 2.3, anc, fill=GREY)
+    t(x, YS + 14, b, 5.5 if anc == "end" else 3.2, anc, weight="normal")
+
+with open(os.path.join(HERE, "list3.svg"), "w") as f:
+    f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}mm" height="{H}mm" viewBox="0 0 {W} {H}">{"".join(o)}</svg>')

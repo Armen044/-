@@ -15,7 +15,7 @@ window.go = function (data) {
       g.fillStyle = line; g.globalAlpha = 0.35 + 0.25 * Math.abs(Math.sin(i * 3.1)); g.fillRect(x, 0, 1.6, 64); }
     const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t;
   }
-  const ven = stripes('#dcc6a8', '#9a7b5a', 9);
+  const ven = stripes('#9c7a5c', '#6e4e35', 9);
   const std = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85, metalness: 0 }, o));
   const MAT = {
     wall: std(0xfbfaf8), glass_win: std(0xdbe9ef, { roughness: 0.1 }), frame: std(0xfafafa), sill: std(0xf0f0ee),
@@ -34,7 +34,7 @@ window.go = function (data) {
     let mat = MAT[m];
     if (mat === 'ven') {          // шпон: полосы вертикально, плотность по размеру грани
       const mk = (u) => { const t = ven.clone(); t.needsUpdate = true; t.repeat.set(Math.max(u / 380, 0.05), 1); return std(0xffffff, { map: t, roughness: 0.75 }); };
-      const fx = mk(y1 - y0), fz = mk(x1 - x0), fy = std(0xc9b293, { roughness: 0.8 });
+      const fx = mk(y1 - y0), fz = mk(x1 - x0), fy = std(0x8f6e52, { roughness: 0.8 });
       mat = [fx, fx, fy, fy, fz, fz];
     }
     const mesh = new THREE.Mesh(g, mat);

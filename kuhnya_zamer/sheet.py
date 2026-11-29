@@ -48,7 +48,7 @@ class Sheet:
         s.o = []
         s.t(14, 16, title, 5.4, "start", "bold")
         s.t(14, 22.5, sub, 2.8, "start", fill="#555")
-        s.t(406, 16, f"Лист {n}/2", 3, "end")
+        s.t(406, 16, f"Лист {n}/3", 3, "end")
 
     def e(s, x):
         s.o.append(x)
@@ -62,8 +62,8 @@ class Sheet:
         s.e(f'<line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" stroke="{c}" stroke-width="{w}" stroke-linecap="round"{d}/>')
 
     def save(s, name):
-        defs = ('<defs><pattern id="ven" width="1.6" height="8" patternUnits="userSpaceOnUse"><rect width="1.6" height="8" fill="#d2bc9f"/>'
-                '<line x1="0.4" y1="0" x2="0.5" y2="8" stroke="#a88a69" stroke-width="0.18"/><line x1="1.2" y1="0" x2="1.15" y2="8" stroke="#b99d7d" stroke-width="0.1"/></pattern>'
+        defs = ('<defs><pattern id="ven" width="1.6" height="8" patternUnits="userSpaceOnUse"><rect width="1.6" height="8" fill="#9c7a5c"/>'
+                '<line x1="0.4" y1="0" x2="0.5" y2="8" stroke="#6e4e35" stroke-width="0.18"/><line x1="1.2" y1="0" x2="1.15" y2="8" stroke="#86644a" stroke-width="0.1"/></pattern>'
                 '<pattern id="glass" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="3" height="3" fill="#eaf3f6"/>'
                 '<line x1="0" y1="0" x2="0" y2="3" stroke="#b7d2dc" stroke-width="0.2"/></pattern></defs>')
         with open(os.path.join(HERE, name), "w") as f:
@@ -84,7 +84,7 @@ LABELS = {
     "sink": ("L", ["Мойка 700", "в модуле 750"]),
     "upper": ("R", ["Фасады МДФ в эмали", "покраска с двух сторон"]),
     "window": ("R", ["Окно 970"]),
-    "glass": ("R", ["Пенал 600: стеклянные полки,", "фасад — стекло в рамке", "из шпона ореха, LED"]),
+    "glass": ("R", ["Витрина 600: шпон ореха,", "фасад — чёрная алюм. рамка,", "стекло, полки стекло, LED"]),
     "handle": ("R", ["Торцевая ручка", "массив ореха"]),
     "column": ("R", ["Выкатная колонна 300", "фасад h 2000, шпон ореха"]),
     "col_top": ("R", ["Над колонной — дверь", "шпон ореха"]),
@@ -208,8 +208,8 @@ def sheet2():
             R(a + i * w + 1.5, Z_U0, a + (i + 1) * w - 1.5, Z_BOX - 3, "#fff")
             op(a + i * w + 1.5, a + (i + 1) * w - 1.5, Z_U0, Z_BOX - 3, "L" if i % 2 == 0 else "R")
     R(XT, 0, WALL, PL, "url(#ven)")
-    R(XT + 1.5, PL + 3, XT + 598.5, Z_BOX - 3, "url(#ven)")
-    R(XT + 56, PL + 58, XT + 544, Z_BOX - 58, "url(#glass)", "#555", 0.15)
+    R(XT + 1.5, PL + 3, XT + 598.5, Z_BOX - 3, "#222")
+    R(XT + 23, PL + 25, XT + 577, Z_BOX - 25, "url(#glass)", "#555", 0.15)
     op(XT + 1.5, XT + 598.5, PL + 3, Z_BOX - 3, "L")
     R(XT + 601.5, PL + 3, WALL - 1.5, Z_COL, "url(#ven)")
     R(XT + 601.5, Z_COL + 3, WALL - 1.5, Z_BOX - 3, "url(#ven)")
@@ -295,7 +295,8 @@ def sheet2():
         "• Короб 380 × 230 + обшивка шпоном ореха, общая высота 330.",
         "• Высоты окна (низ 1000, верх 2350) — уточнить по замеру.",
         "• Фасады МДФ эмаль (2 стороны), Gola; пеналы, обшивка",
-        "  короба, шкаф над холодильником — шпон ореха. Blum.",
+        "  короба, шкаф над холодильником — шпон ореха. Blum, Firmax.",
+        "• Витрина: фасад — чёрная алюм. рамка, стекло по согласованию.",
     ]):
         s.t(X2, Y2 + 5 + i * 3.6, n, 2.1, "start")
     s.save("list2.svg")
